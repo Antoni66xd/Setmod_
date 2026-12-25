@@ -9,14 +9,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
       - run: |
           unzip -o setmod-kod.zip -d mod
           cd mod
-          DIR=$(dirname $(find . -name gradlew | head -1))
-          cd $DIR
-          chmod +x gradlew
-          ./gradlew build
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: mod/**/build/libs/*.jar
+          path: mod/build/libs/*.jar
