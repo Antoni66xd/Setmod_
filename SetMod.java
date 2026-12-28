@@ -31,7 +31,6 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public class SetMod implements ClientModInitializer {
-    public static final java.util.Map<java.util.UUID, Integer> POPS = new java.util.HashMap<>();
     private LivingEntity target;
     private float lastHp, lastHit, total;
     private int showTicks, hitTicks;
@@ -39,7 +38,7 @@ public class SetMod implements ClientModInitializer {
     private final boolean[] on = {true, true, true, true, true, true, true, true};
     private final int[] px = {-170, -170, -170, -170, -170, -170, -170, -170};
     private final int[] lx = new int[8];
-    private final int[] py = {98, 110, 166, 154, 198, 218, 126, 58};
+    private final int[] py = {98, 110, 152, 140, 184, 204, 126, 58};
     private final int[] w = new int[8], h = new int[8];
     private int posX, posY;
     private int right, bottom;
@@ -72,10 +71,7 @@ public class SetMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggle.wasPressed()) client.setScreen(new Menu());
-            if (client.world == null) {
-                target = null;
-                POPS.clear();
-            }
+            if (client.world == null) target = null;
             if (target == null) return;
             float now = hp(target);
             if (hitTicks > 0 && now < lastHp) {
@@ -145,8 +141,7 @@ public class SetMod implements ClientModInitializer {
         int x = posX, y = posY;
         boolean rightIsMain = target != null && target.getMainArm() == Arm.RIGHT;
         if (i == 0) {
-            String name = target.getName().getString();
-            text(context, name, x, y);
+            text(context, target.getName().getString(), x, y);
         } else if (i == 1) {
             int red = (int) Math.ceil(target.getHealth());
             int gold = (int) Math.ceil(target.getAbsorptionAmount());
@@ -180,8 +175,7 @@ public class SetMod implements ClientModInitializer {
         } else if (i == 5) {
             item(context, "Lewa: ", target.getEquippedStack(rightIsMain ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND), y);
         } else if (i == 6 && me != null) {
-            text(context, "Totemy: " + me.getInventory().count(Items.TOTEM_OF_UNDYING), x, y);
-            text(context, "Padniete totemy: " + POPS.getOrDefault(target.getUuid(), 0), x, y + 11);
+            text(context, "Twoje totemy: " + me.getInventory().count(Items.TOTEM_OF_UNDYING), x, y);
         } else if (i == 7 && me != null) {
             for (var effect : me.getStatusEffects()) {
                 int sec = effect.getDuration() / 20;
@@ -244,7 +238,7 @@ public class SetMod implements ClientModInitializer {
             p.load(in);
             for (int i = 0; i < 8; i++) {
                 px[i] = Integer.parseInt(p.getProperty("sx" + i, "" + px[i]));
-                py[i] = Integer.parseInt(p.getProperty("ty" + i, "" + py[i]));
+                py[i] = Integer.parseInt(p.getProperty("sy" + i, "" + py[i]));
             }
             color = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
             thick = Math.max(1, Math.min(4, Integer.parseInt(p.getProperty("thick", "2"))));
@@ -263,7 +257,7 @@ public class SetMod implements ClientModInitializer {
         Properties p = new Properties();
         for (int i = 0; i < 8; i++) {
             p.setProperty("sx" + i, "" + px[i]);
-            p.setProperty("ty" + i, "" + py[i]);
+            p.setProperty("sy" + i, "" + py[i]);
         }
         p.setProperty("color", "" + color);
         p.setProperty("text", "" + textColor);
@@ -282,7 +276,7 @@ public class SetMod implements ClientModInitializer {
         private double dx, dy;
 
         Menu() {
-            super(Text.literal("setmod_by_Antoni_66"));
+            super(Text.literal("setmod 3.0"));
         }
 
         @Override
