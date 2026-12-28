@@ -5,5 +5,5 @@ if not exist gradle-9.2.1 (
   tar -xf gradle.zip
 )
 call gradle-9.2.1\bin\gradle.bat build
-if exist build\libs\setmod-3.0.0.jar explorer build\libs
+if exist build\libs\setmod_by_Antoni_66-3.0.0.jar explorer build\libs
 pause
